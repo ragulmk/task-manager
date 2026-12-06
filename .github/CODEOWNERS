@@ -4,5 +4,5 @@
 *                   @ragulmk
 /.github/           @ragulmk
 # Later, e.g.:
-# /terraform/       @your-org/platform-team
-# /k8s/             @your-org/platform-team
+# /terraform/       @your-org/platform
+# /k8s/             @your-org/platform
