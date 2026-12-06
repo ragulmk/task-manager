@@ -1,0 +1,8 @@
+# Format: <path pattern>  <owner(s)>. The last matching pattern wins.
+# Owners are requested for review automatically on PRs touching those paths.
+
+*                   @ragulmk
+/.github/           @ragulmk
+# Later, e.g.:
+# /terraform/       @your-org/platform-team
+# /k8s/             @your-org/platform-team
