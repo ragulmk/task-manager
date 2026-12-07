@@ -77,7 +77,7 @@ jobs:
       - uses: actions/checkout@v4
 
       # Scans pom.xml dependencies (vuln), hard-coded secrets (secret)
-      # and config files such as Dockerfile/K8s/Terraform later (misconfig).
+      # and config files such as Dockerfile/K8s/Terraform later (misconfig)
       - name: Run Trivy
         uses: aquasecurity/trivy-action@v0.28.0
         with:
