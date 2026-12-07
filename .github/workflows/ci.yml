@@ -1,3 +1,4 @@
+
 name: CI
 
 on:
@@ -5,12 +6,11 @@ on:
     branches: [main]
   push:
     branches: [main]
+  workflow_dispatch:
 
-# Least privilege by default; individual jobs ask for more only if needed.
 permissions:
   contents: read
 
-# A new push to the same PR/branch cancels the older, now-stale run.
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
@@ -20,52 +20,58 @@ jobs:
     name: Build and test
     runs-on: ubuntu-latest
     timeout-minutes: 15
+
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout repository
+        uses: actions/checkout@v6
 
       - name: Set up Java 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: "17"
-          cache: maven # caches ~/.m2 keyed on pom.xml
+          cache: maven
 
       - name: Build and run tests
         run: mvn --batch-mode --no-transfer-progress verify
 
       - name: Upload test reports
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: surefire-reports
           path: target/surefire-reports/
           retention-days: 7
+          if-no-files-found: warn
 
   codeql:
     name: CodeQL security scan
     runs-on: ubuntu-latest
     timeout-minutes: 20
+
     permissions:
       contents: read
-      security-events: write # needed to upload scan results
+      security-events: write
+
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout repository
+        uses: actions/checkout@v6
 
       - name: Set up Java 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: "17"
           cache: maven
 
       - name: Initialize CodeQL
-        uses: github/codeql-action/init@v3
+        uses: github/codeql-action/init@v4
         with:
           languages: java-kotlin
-          build-mode: autobuild
+          build-mode: none
 
       - name: Analyze
-        uses: github/codeql-action/analyze@v3
+        uses: github/codeql-action/analyze@v4
         with:
           category: "/language:java-kotlin"
 
@@ -73,19 +79,19 @@ jobs:
     name: Trivy filesystem scan
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v4
 
-      # Scans pom.xml dependencies (vuln), hard-coded secrets (secret)
-      # and config files such as Dockerfile/K8s/Terraform later (misconfig).
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
       - name: Run Trivy
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           scan-type: fs
           scan-ref: .
           scanners: vuln,secret,misconfig
           severity: HIGH,CRITICAL
-          ignore-unfixed: true # only fail on issues that actually have a fix
+          ignore-unfixed: true
           exit-code: "1"
           format: table
 
@@ -94,10 +100,12 @@ jobs:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 10
+
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout repository
+        uses: actions/checkout@v6
 
       - name: Review dependency changes
-        uses: actions/dependency-review-action@v4
+        uses: actions/dependency-review-action@v5
         with:
           fail-on-severity: high
